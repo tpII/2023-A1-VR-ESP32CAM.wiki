@@ -10,3 +10,4 @@ Se realizaron las primeras pruebas de transmision del streaming de video utiliza
 
 ## Semana 3 (25 de septiembre - 6 de octubre)
 En cuanto a la transmision del streaming de video, esta vez se concetó el ESP32 a una WiFi externa. Se observa que hay una mayor latencia en el streaming de video con diversos cortes. En pruebas futuras se modificará el protocolo utilizado a UDP y se migrará el webserver a la PC principal.
+Se comenzo a trabajar en la funcionalidad de cambiar la resolucion de la transmision y el frame size desde la GUI.
