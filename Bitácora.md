@@ -32,3 +32,35 @@ Se descargaron las librerías para leer los daatos del MPU y se intentó mover e
 Despues de varas pruebas se observó que es necesario truncar el dato obtenido a dos decimales, para, al munltiplicarlo por 90, obtener un numero entero para pasarle al servo.
 A su vez observamos algunos errores de medición que pueden tener que ver con la calibración del sensor.
 Queda investigar [este link](https://naylampmechatronics.com/blog/45_tutorial-mpu6050-acelerometro-y-giroscopio.html) para ver si se puede calibrar mejor, de todas formas está funcionando considerablemente bien, como se puede ver [acá](https://photos.app.goo.gl/8CTHHcGTQqu7rZzK9)
+
+## Semana 4 (7 - 13 de octubre)
+### Ajustando el MPU6050
+Hicimos pruebas con la calibración del MPU6050 para lograr que las mediciones fueran más precisas. Finalmente nos decantamos por tomar varias muestras mientras el módulo se encuentra en reposo y sacar el promedio de éstas, para así tener un valor de offset a tener en cuenta cada vez que se medía un ángulo.
+
+## Semana 5 (20 - 27 de octubre)
+### Métodos de medición de los ángulos
+En esta etapa del proyecto, nos enfocamos en perfeccionar los métodos para medir los ángulos de rotación. Exploramos dos técnicas principales:
+
+Medición Basada en el Giroscopio: Esta técnica utiliza directamente los datos del giroscopio del MPU6050 para calcular los ángulos de rotación. Aunque proporciona respuestas rápidas y directas, notamos que es susceptible a errores acumulativos, especialmente en sesiones prolongadas.
+
+Medición Combinada con Acelerómetro: Para mejorar la precisión, integramos los datos del acelerómetro en nuestras mediciones. Esta combinación ayuda a corregir los errores acumulativos del giroscopio y proporciona una lectura más estable de los ángulos de rotación.
+
+## Semana 6 (1 - 7 noviembre)
+### Limitaciones en la Medición de Movimiento de Yaw con MPU6050
+Durante nuestras pruebas con el MPU6050, descubrimos una limitación importante: el dispositivo no es capaz de medir de manera efectiva los movimientos de yaw. A diferencia de los movimientos de pitch y roll, el yaw se refiere a la rotación alrededor del eje vertical, y esta orientación no altera significativamente la influencia de la gravedad, que es un factor crucial para las mediciones del acelerómetro. Por lo tanto, el MPU6050, al depender principalmente de la gravedad para determinar la orientación, no puede detectar cambios en el yaw con la misma precisión que los otros dos ejes.
+
+Por esto, terminamos decantándonos por medir las rotaciones de pitch con el método combinado con el acelerómetro y el de yaw con el de giroscopio.
+En el código ```MQTT_pub_MPU``` se pueden ver dos funciones que corresponden a cada una:
+
+Opción 1: ```MPU_get_rotation();```
+
+Opción 2: ```MPU_get_yaw();```
+
+## Semana 7 (21 - 28 noviembre)
+###Comunicación entre el MCU del MPU y el Controlador de la Torreta
+Para la comunicación entre el microcontrolador (ESP32s) del MPU6050 y el controlador de la torreta, establecimos un protocolo MQTT, que publica los datos en un tópico desterminado, al cual la esp que controla los servos se suscribe para replicar estos datos en el movmimento.
+
+En la versión final, agregamos una sentencia para que los datos solo se manden si la medición cambió bastante con respecto a la anterior, así nos evitamos sobrecargar la red con mensajes innecesarios.
+
+### Recepción de los datos del MPU para mover el servo
+Se programó una de las dos ESP32CAM que capturan la imagen para que también se suscriba al tópico por el cual se mandan los datos del MPU, de manera tal que cada vez que se recibe un dato se mande a los servos de la torreta directamente (GPIO 13 y 15).
